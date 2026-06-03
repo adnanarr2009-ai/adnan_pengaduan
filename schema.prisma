@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id       Int      @id @default(autoincrement())
+  username String   @unique
+  password String
+}
+
+model Siswa {
+  nis           Int             @id
+  kelas         String
+  InputAspirasi InputAspirasi[]
+}
+
+model Kategori {
+  id_kategori   Int             @id @default(autoincrement())
+  ket_kategori  String
+  InputAspirasi InputAspirasi[]
+}
+
+model InputAspirasi {
+  id_pelaporan Int      @id @default(autoincrement())
+  nis          Int
+  id_kategori  Int
+  lokasi       String
+  ket          String
+  foto_bukti   String?  // NEW
+  createdAt    DateTime @default(now())
+
+  siswa    Siswa      @relation(fields: [nis], references: [nis])
+  kategori Kategori   @relation(fields: [id_kategori], references: [id_kategori])
+  Aspirasi Aspirasi[]
+  Diskusi  Diskusi[]  // NEW
+}
+
+model Aspirasi {
+  id_aspirasi  Int      @id @default(autoincrement())
+  status       String   @default("Menunggu") // "Menunggu", "Proses", "Selesai"
+  id_pelaporan Int
+  feedback     String?
+  teknisi      String?  // NEW
+  rating       Int?     // NEW
+
+  pelaporan InputAspirasi @relation(fields: [id_pelaporan], references: [id_pelaporan])
+}
+
+model Diskusi {
+  id_diskusi   Int      @id @default(autoincrement())
+  id_pelaporan Int
+  pengirim     String   // "Siswa" | "Admin"
+  pesan        String
+  createdAt    DateTime @default(now())
+
+  pelaporan InputAspirasi @relation(fields: [id_pelaporan], references: [id_pelaporan])
+}

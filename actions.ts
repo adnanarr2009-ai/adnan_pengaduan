@@ -1,29 +1,21 @@
 'use server'
 
-import { cookies } from 'next/headers'
-import { redirect } from 'next/navigation'
+import prisma from '@/lib/prisma'
+import { revalidatePath } from 'next/cache'
 
-export async function loginAdmin(formData: FormData) {
-  const username = formData.get('username') as string
-  const password = formData.get('password') as string
-
-  // Hardcoded for demo purposes
-  if (username === 'admin' && password === 'password123') {
-    const cookieStore = await cookies()
-    cookieStore.set('admin_session', 'true', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 60 * 60 * 24 // 1 day
+export async function updateAspirasiStatus(id_aspirasi: number, status: string, teknisi?: string) {
+  try {
+    await prisma.aspirasi.update({
+      where: { id_aspirasi },
+      data: { 
+        status,
+        ...(teknisi !== undefined && { teknisi })
+      }
     })
-    
-    redirect('/admin/dashboard')
+    revalidatePath('/admin/dashboard')
+    revalidatePath('/siswa/dashboard')
+    return { success: true }
+  } catch (e) {
+    return { error: 'Gagal mengupdate status' }
   }
-
-  return { error: 'Username atau password salah' }
-}
-
-export async function logoutAdmin() {
-  const cookieStore = await cookies()
-  cookieStore.delete('admin_session')
-  redirect('/')
 }
